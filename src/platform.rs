@@ -109,8 +109,9 @@ extern "C" fn drone_save_and_disable_interrupts() -> u32 {
             "mrs {status}, PRIMASK",
             "cpsid i",
             status = out(reg) status,
-            options(nomem, nostack, preserves_flags),
+            options(nostack, preserves_flags),
         );
+        core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::SeqCst);
         status
     }
 }
@@ -121,10 +122,11 @@ extern "C" fn drone_restore_interrupts(status: u32) {
     return unimplemented!();
     #[cfg(not(feature = "host"))]
     unsafe {
+        core::sync::atomic::compiler_fence(core::sync::atomic::Ordering::SeqCst);
         asm!(
             "msr PRIMASK, {status}",
             status = in(reg) status,
-            options(nomem, nostack, preserves_flags),
+            options(nostack, preserves_flags),
         );
     }
 }
